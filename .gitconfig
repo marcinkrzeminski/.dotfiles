@@ -7,3 +7,9 @@
 	filemode = false
 [coderabbit]
 	machineId = cli/636380a56f55488da32805e100ca1ffc
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential

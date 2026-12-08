@@ -17,3 +17,5 @@ SPACESHIP_PROMPT_ORDER=(
   exit_code      # Exit code section
   char           # Prompt character
 )
+SPACESHIP_CHAR_SYMBOL="❯"
+SPACESHIP_CHAR_SUFFIX=" "

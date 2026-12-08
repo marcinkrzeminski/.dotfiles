@@ -3,7 +3,7 @@ export LC_ALL=en_US.UTF-8
 export LANG=en_US
 
 # Default editor
-export EDITOR="zed"
+export EDITOR="zed --wait"
 
 # Homebrew
 export HOMEBREW_CASK_OPTS="--appdir=/Applications"

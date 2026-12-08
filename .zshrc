@@ -89,8 +89,6 @@ _mise_bin="/opt/homebrew/bin/mise"
 typeset -U path  # ensure unique entries
 path=(
     $HOME/.composer/vendor/bin
-    $HOME/.antigravity/antigravity/bin
-    $HOME/.opencode/bin
     $BUN_INSTALL/bin
     $PNPM_HOME
     $HOME/.local/bin
@@ -107,7 +105,6 @@ _fnm_bin="/opt/homebrew/bin/fnm"
 _atuin_bin="/opt/homebrew/bin/atuin"
 _direnv_bin="/opt/homebrew/bin/direnv"
 _mise_bin="/opt/homebrew/bin/mise"
-_scw_bin="/opt/homebrew/bin/scw"
 _rbenv_bin="/opt/homebrew/bin/rbenv"
 # Note: openclaw path is dynamic (fnm), cache manually with: rm ~/.cache/openclaw_completion.zsh
 
@@ -132,20 +129,11 @@ _rbenv_cache="$HOME/.cache/rbenv_init.zsh"
 [[ -x "$_rbenv_bin" && (! -f "$_rbenv_cache" || "$_rbenv_bin" -nt "$_rbenv_cache") ]] && "$_rbenv_bin" init - zsh > "$_rbenv_cache" 2>/dev/null
 [[ -f "$_rbenv_cache" ]] && source "$_rbenv_cache"
 
-# Scaleway CLI autocomplete
-_scw_cache="$HOME/.cache/scw_completion.zsh"
-[[ -x "$_scw_bin" && (! -f "$_scw_cache" || "$_scw_bin" -nt "$_scw_cache") ]] && "$_scw_bin" autocomplete script shell=zsh > "$_scw_cache" 2>/dev/null
-[[ -f "$_scw_cache" ]] && source "$_scw_cache"
-
-# OpenClaw Completion (regenerate: rm ~/.cache/openclaw_completion.zsh)
-_openclaw_cache="$HOME/.cache/openclaw_completion.zsh"
-if [[ ! -f "$_openclaw_cache" ]]; then
-  openclaw completion --shell zsh > "$_openclaw_cache" 2>/dev/null
-fi
-[[ -f "$_openclaw_cache" ]] && source "$_openclaw_cache"
-
-# Pi coding agent update alias
-alias pi-update="npm install -g @earendil-works/pi-coding-agent"
-
 # bun completions
 [ -s "/Users/marcin/.bun/_bun" ] && source "/Users/marcin/.bun/_bun"
+
+export SCRAPECREATORS_API_KEY="$(security find-generic-password -w -s scrapecreators-api -a "$USER" 2>/dev/null)"
+export CLOUDFLARE_ACCOUNT_ID="$(security find-generic-password -w -s cloudflare-account-id -a "$USER" 2>/dev/null)"
+
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/bin:$PATH"

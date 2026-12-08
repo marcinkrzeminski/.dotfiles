@@ -47,8 +47,9 @@ alias gla='git fetch --all && git reset --hard origin/master'
 alias gaf='git commit --amend --no-edit && git push origin master --force'
 
 # Switch to master || main branch
-alias master="git checkout main 2>/dev/null || git checkout master"
-alias main="git checkout main 2>/dev/null || git checkout master"
+alias master="git checkout main 2>/dev/null || git checkout master && git pull"
+alias main="git checkout main 2>/dev/null || git checkout master && git pull"
+alias develop="git checkout development 2>/dev/null && git pull"
 
 # Undo git push
 alias gup="git push -f origin HEAD^:master"
@@ -64,13 +65,10 @@ alias push="git push origin HEAD"
 # package managers
 ###############################################################################
 
-alias nri='pnpm install'
-alias nrd='pnpm dev'
-alias nrb='pnpm build'
-alias nrs='pnpm start'
-alias nrsa='pnpm stop-all'
-alias nrcd='npm run clean-dev'
-alias nrcb='npm run clean-build'
+alias nri='npm run install'
+alias nrd='npm run dev'
+alias nrb='npm run build'
+alias nrs='npm run start'
 
 ###############################################################################
 # Valet
@@ -83,15 +81,17 @@ alias vstart='valet start && brew services start mariadb'
 # Better ls
 ###############################################################################
 
-alias l='eza -lah --group-directories-first --octal-permissions --icons'
-alias ls='eza --group-directories-first --icons'
-alias sl='eza --group-directories-first --icons'
+alias l='eza -lah --group-directories-first --octal-permissions --icons=auto'
+# Not in Claude Code shells: agents need plain ls output (papercuts 27.10, 19.11)
+[[ -z $CLAUDECODE ]] && alias ls='eza --group-directories-first --icons=auto'
+alias sl='eza --group-directories-first --icons=auto'
 
 ###############################################################################
 # Safe rm
 ###############################################################################
 
-alias rm=trash
+# Not in Claude Code shells: trash fails on a missing path and breaks && chains (papercuts 03.11, 08.12)
+[[ -z $CLAUDECODE ]] && alias rm=trash
 
 ###############################################################################
 # Claude Code & Friends
@@ -100,7 +100,3 @@ alias rm=trash
 alias ccusage='bunx ccusage'
 alias cc='claude'
 alias ccc='claude --continue'
-alias colo='claude --dangerously-skip-permissions'
-alias golo='claude --dangerously-skip-permissions --settings ~/.claude/settings.glm.json --model glm-5.1'
-alias glm='claude --settings ~/.claude/settings.glm.json --model glm-5.1'
-alias oc='opencode'

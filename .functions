@@ -22,13 +22,23 @@ function p() {
 claude() {
   local cwd="$PWD"
 
+  # Refuse a second `--resume <id>` while a live process holds that session.
+  # Why: on 2026-11-16 a second resume of a live session ran two orchestrator
+  # threads on one /ship team for 33 min (audit 2026-11-16-issue-631.md P1).
+  local a prev="" sid=""
+  for a in "$@"; do
+    [[ $prev == (--resume|-r) ]] && sid=$a
+    [[ $a == --resume=* ]] && sid=${a#--resume=}
+    prev=$a
+  done
+  if [[ $sid =~ '^[0-9a-f-]+$' ]] && pgrep -f -- "claude.*$sid" >/dev/null; then
+    echo "claude: session $sid is already open (pid $(pgrep -f -- "claude.*$sid" | head -1)). Close that copy first." >&2
+    return 1
+  fi
+
   if [[ "$cwd" == *"/Users/marcin/Projects/caraway"* ]]; then
     CLAUDE_CONFIG_DIR=~/.claude-caraway command claude "$@"
   else
-    CLAUDE_CONFIG_DIR=~/.claude command claude "$@"
+    command claude "$@"
   fi
-}
-
-rano() {
-    claude --name "$(date +"%d/%m/%Y")"
 }
