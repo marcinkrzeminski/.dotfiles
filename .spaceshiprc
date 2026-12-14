@@ -19,3 +19,6 @@ SPACESHIP_PROMPT_ORDER=(
 )
 SPACESHIP_CHAR_SYMBOL="❯"
 SPACESHIP_CHAR_SUFFIX=" "
+
+# OrbStack is a local Docker context; do not show the docker section outside Docker folders
+SPACESHIP_DOCKER_CONTEXT_SHOW=false
