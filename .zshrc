@@ -137,3 +137,37 @@ export CLOUDFLARE_ACCOUNT_ID="$(security find-generic-password -w -s cloudflare-
 
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
+
+# Refuse `gh pr merge` while the PR's L4 commit status is not SUCCESS (analizakolorystyczna:
+# the Free plan has no required checks, so this is the only gate on a manual merge).
+# Skip on purpose: --l4-skip='<reason>'. Why: #776 merged with L4 PENDING (audit 2026-12-03 #660 P1).
+gh() {
+  if [[ "$1 $2" == "pr merge" ]]; then
+    local skip="" sel="" prev="" a
+    local -a repo
+    for a in "${@:3}"; do
+      case $a in
+        --l4-skip=*) skip="${a#--l4-skip=}" ;;
+        -R|--repo) ;;
+        --repo=*) repo=(--repo "${a#--repo=}") ;;
+        -*) ;;
+        *) case $prev in
+             -R|--repo) repo=(--repo "$a") ;;
+             -t|--subject|-b|--body|-F|--body-file|-A|--author-email|--match-head-commit) ;;
+             *) [[ -z $sel ]] && sel=$a ;;
+           esac ;;
+      esac
+      prev=$a
+    done
+    local l4
+    l4=$(command gh pr view $sel $repo --json statusCheckRollup \
+      --jq '[.statusCheckRollup[] | select((.context // .name) == "L4")] | last | .state // empty')
+    if [[ $l4 != SUCCESS && -z $skip ]]; then
+      print -u2 "L4 = ${l4:-brak}. Merge odrzucony. Świadomie: --l4-skip='<powód>'"
+      return 1
+    fi
+    [[ -n $skip ]] && print -u2 "L4 = ${l4:-brak}, pominięte świadomie: $skip"
+    set -- "${@:#--l4-skip=*}"
+  fi
+  command gh "$@"
+}
